@@ -116,6 +116,40 @@ services:
       - cart_db_data:/var/lib/mysql
     networks:
       - marketplace-microservices-backend
+  payment_nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    environment:
+      PHP_HOST: payment_php
+    volumes:
+      - ./services/payment:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      - payment_php
+    networks:
+      - marketplace-microservices-backend
+  payment_php:
+    build:
+      context: .
+      dockerfile: docker/dockerfiles/php.Dockerfile
+    restart: unless-stopped
+    volumes:
+      - ./services/payment:/var/www/html
+    depends_on:
+      - payment_mysql
+    networks:
+      - marketplace-microservices-backend
+  payment_mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    env_file:
+      - services/payment/.env
+    ports:
+      - "33064:3306"
+    volumes:
+      - payment_db_data:/var/lib/mysql
+    networks:
+      - marketplace-microservices-backend
   image_processor:
     build:
       context: ./services/image_processor
@@ -134,3 +168,4 @@ volumes:
   catalog_db_data:
   profile_db_data:
   cart_db_data:
+  payment_db_data:
