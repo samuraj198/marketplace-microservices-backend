@@ -6,3 +6,189 @@ info:
 servers:
   - url: '/api/cart'
 paths:
+  /products:
+    get:
+      tags:
+        - CartItems
+      summary: Товары пользователя в корзине
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Успешное получение товаров из корзины
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CartItem'
+        '401':
+          $ref: '#/components/responses/UnauthenticatedError'
+    post:
+      tags:
+        - CartItems
+      summary: Добавление товара в корзину
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreCartItem'
+      responses:
+        '201':
+          description: Успешное добавление товара в корзину
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CartItem'
+        '401':
+          $ref: '#/components/responses/UnauthenticatedError'
+    delete:
+      tags:
+        - CartItems
+      summary: Удаление всех товаров из корзины
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Успешная очистка корзины
+        '401':
+          $ref: '#/components/responses/UnauthenticatedError'
+  /{cartItem}:
+    patch:
+      tags:
+        - CartItems
+      summary: Обновление количества товара в корзине
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cartItem
+          in: path
+          required: true
+          description: Уникальный идентификатор товара в корзине
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartItem'
+      responses:
+        '200':
+          description: Успешное обновление количества товара в корзине
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CartItem'
+        '204':
+          description: Если количество товара меньше 1, то он удаляется из корзины
+        '401':
+          $ref: '#/components/responses/UnauthenticatedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+    delete:
+      tags:
+        - CartItems
+      summary: Удаление товара из корзины
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cartItem
+          in: path
+          required: true
+          description: Уникальный идентификатор товара в корзине
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Успешное удаление товара из корзины
+        '401':
+          $ref: '#/components/responses/UnauthenticatedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CartItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        product_name:
+          type: string
+          example: product name
+        product_id:
+          type: integer
+          example: 1
+        quantity:
+          type: integer
+          example: 3
+        img:
+          type: string
+          example: product/123.webp
+        price:
+          type: number
+          example: 1000.00
+    StoreCartItem:
+      required:
+        - product_name
+        - product_id
+        - price
+      type: object
+      properties:
+        product_name:
+          type: string
+          example: product name
+        product_id:
+          type: integer
+          example: 1
+        img:
+          type: string
+          example: product/123.webp
+        price:
+          type: number
+          example: 1000.00
+    UpdateCartItem:
+      required:
+        - quantity
+      type: object
+      properties:
+        quantity:
+          type: integer
+          example: 3
+  responses:
+    UnauthenticatedError:
+      description: Пользователь не авторизован или истек срок жизни токена
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: Unauthenticated.
+    ForbiddenError:
+      description: У пользователя недостаточно прав для получения доступа
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: Forbidden.
