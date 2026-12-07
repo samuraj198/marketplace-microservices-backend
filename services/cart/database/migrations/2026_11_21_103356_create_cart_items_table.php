@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('product_name');
             $table->unsignedInteger('quantity')->default(1);
             $table->string('img')->nullable();
-            $table->decimal("price", 10, 2)->unsigned();
+            $table->decimal("price", 10, 2);
             $table->timestamps();
 
             $table->unique(['user_id', 'product_id']);

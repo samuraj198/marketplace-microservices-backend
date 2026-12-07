@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId("category_id")->constrained("categories")->onDelete("cascade");
             $table->unsignedInteger("quantity")->default(0);
             $table->string("img")->nullable();
-            $table->decimal("price", 10, 2)->unsigned();
+            $table->decimal("price", 10, 2);
             $table->string("article")->unique();
             $table->timestamps();
 
