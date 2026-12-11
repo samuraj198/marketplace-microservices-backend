@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GetAllProductsRequest;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Requests\UploadImageRequest;
@@ -11,6 +12,7 @@ use App\Models\Product;
 use App\Services\ImageService;
 use App\Services\ProductService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductController extends Controller
@@ -18,9 +20,16 @@ class ProductController extends Controller
     public  function __construct(private ProductService $productService)
     {}
 
-    public function index(): AnonymousResourceCollection
+    public function index(GetAllProductsRequest $request): AnonymousResourceCollection
     {
-        $products = $this->productService->getAll();
+        $products = $this->productService->getAll($request->validated());
+        return ProductResource::collection($products);
+    }
+
+    public function getNewest(Request $request): AnonymousResourceCollection
+    {
+        $products = $this->productService->getNewest((int) min($request->input('limit', 6), 12));
+
         return ProductResource::collection($products);
     }
 

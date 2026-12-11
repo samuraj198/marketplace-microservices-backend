@@ -11,6 +11,7 @@ use App\Models\Category;
 use App\Services\CategoryService;
 use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CategoryController extends Controller
@@ -23,6 +24,14 @@ class CategoryController extends Controller
         $categories = $this->categoryService->getAll();
 
         return CategoryResource::collection($categories);
+    }
+
+    public function getPopular(Request $request): AnonymousResourceCollection
+    {
+        $limit = min((int) $request->input('limit', 6), 12);
+        $popularCategories = $this->categoryService->getPopular($limit);
+
+        return CategoryResource::collection($popularCategories);
     }
 
     public function store(StoreCategoryRequest $request): CategoryResource

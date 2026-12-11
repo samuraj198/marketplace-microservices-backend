@@ -13,6 +13,11 @@ class CategoryService
         return Category::all();
     }
 
+    public function getPopular(int $limit): Collection
+    {
+        return Category::limit($limit)->get();
+    }
+
     public function store(array $data): Category
     {
         return Category::create($data);

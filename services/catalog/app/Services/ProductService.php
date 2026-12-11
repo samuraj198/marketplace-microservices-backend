@@ -9,13 +9,23 @@ use Illuminate\Support\Facades\DB;
 
 class ProductService
 {
-    public function getAll(): Collection
+    public function getAll(array $data): Collection
     {
-        return Product::with([
+        $query = Product::query();
+        if (!empty($data['category_id'])) {
+            $query->where('category_id', $data['category_id']);
+        }
+
+        return $query->with([
             "category:id,name",
             "attributeValues.attribute:id,name,slug",
             "attributeValues.value:id,value",
         ])->get();
+    }
+
+    public function getNewest(int $limit): Collection
+    {
+        return Product::with(["category:id,name"])->limit($limit)->get();
     }
 
     public function store(array $data): Product
