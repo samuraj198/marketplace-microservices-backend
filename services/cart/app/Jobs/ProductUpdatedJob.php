@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Models\CartItem;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+
+class ProductUpdatedJob implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(private array $productData)
+    {}
+
+    /**
+     * Execute the job.
+     */
+    public function handle(): void
+    {
+        CartItem::where('product_id', $this->productData['product_id'])
+            ->update($this->productData);
+    }
+}

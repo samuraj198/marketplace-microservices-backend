@@ -22,7 +22,8 @@ RUN docker-php-ext-install \
     bcmath \
     gd \
     zip \
-    intl
+    intl \
+    sockets
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 

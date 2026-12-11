@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Jobs\ProductUpdatedJob;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -70,6 +71,18 @@ class ProductService
                 }
             }
         });
+
+        if ($product->wasChanged(['name', 'img', 'price'])) {
+            $productData = [
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'img' => $product->img,
+                'price' => $product->price
+            ];
+            dispatch(new ProductUpdatedJob($productData))
+                ->onConnection('rabbitmq')
+                ->onQueue('cart_queue');
+        }
 
         return $product->load([
             "category:id,name",

@@ -8,6 +8,7 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Requests\UploadImageRequest;
 use App\Http\Resources\ProductResource;
+use App\Jobs\ProductUpdatedJob;
 use App\Models\Product;
 use App\Services\ImageService;
 use App\Services\ProductService;
