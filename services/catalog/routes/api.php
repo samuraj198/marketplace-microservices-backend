@@ -16,7 +16,7 @@ Route::prefix('catalog')->group(function () {
     Route::get('/products/newest', [ProductController::class, 'getNewest']);
     Route::get('/products/{product}', [ProductController::class, 'show']);
     Route::get('/categories', [CategoryController::class, 'index']);
-    Route::get('/categories/popular', [CategoryController::class, 'getPopular']); // add in swagger
+    Route::get('/categories/popular', [CategoryController::class, 'getPopular']);
     Route::get('/categories/{category}', [CategoryController::class, 'show']);
     Route::get('/categories/{category}/attributes', [AttributeController::class, 'getForCategory']);
     Route::get('/attributes', [AttributeController::class, 'index']);

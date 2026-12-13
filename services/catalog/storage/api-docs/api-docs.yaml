@@ -11,6 +11,14 @@ paths:
       tags:
         - Products
       summary: Получить все товары
+      parameters:
+        - name: category_id
+          in: query
+          required: false
+          description: Фильтр по ID категории
+          schema:
+            type: integer
+            example: 1
       responses:
         '200':
           description: Успешное получение всех товаров
@@ -28,7 +36,7 @@ paths:
         - Products (Admin)
       summary: Создание товара
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       requestBody:
         required: true
         content:
@@ -49,6 +57,32 @@ paths:
           $ref: '#/components/responses/UnauthenticatedError'
         '403':
           $ref: '#/components/responses/ForbiddenError'
+  /products/newest:
+    get:
+      tags:
+        - Products
+      summary: Получить новые товары с лимитом (Максимум 12)
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Количество получаемых новых товаров
+          schema:
+            type: integer
+            example: 6
+            maximum: 12
+      responses:
+        '200':
+          description: Успешное получение новых товаров
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
   /products/{product}:
     get:
       tags:
@@ -76,7 +110,7 @@ paths:
         - Products (Admin)
       summary: Обновление товара
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: product
           in: path
@@ -109,7 +143,7 @@ paths:
         - Products (Admin)
       summary: Удаление товара
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: product
           in: path
@@ -131,7 +165,7 @@ paths:
       summary: Добавление картинки для товара
       description: фронт должен делать 2 отдельных запроса на создание товара и на картинку
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: product
           in: path
@@ -190,7 +224,7 @@ paths:
         - Categories (Admin)
       summary: Создание категории
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       requestBody:
         required: true
         content:
@@ -211,6 +245,32 @@ paths:
           $ref: '#/components/responses/UnauthenticatedError'
         '403':
           $ref: '#/components/responses/ForbiddenError'
+  /categories/popular:
+    get:
+      tags:
+        - Categories
+      summary: Получить популярные категории (максимум 12)
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Количество получаемых категорий
+          schema:
+            type: integer
+            example: 6
+            maximum: 12
+      responses:
+        '200':
+          description: Успешное получение популярных категорий
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
   /categories/{category}:
     get:
       tags:
@@ -238,7 +298,7 @@ paths:
         - Categories (Admin)
       summary: Обновление 1 категории
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: category
           in: path
@@ -271,7 +331,7 @@ paths:
         - Categories (Admin)
       summary: Удаление 1 категории
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: category
           in: path
@@ -315,7 +375,7 @@ paths:
         - Attributes (Admin)
       summary: Привязка атрибутов к выбранной категории
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: category
           in: path
@@ -343,7 +403,7 @@ paths:
       summary: Добавление картинки для категории
       description: фронт должен делать 2 отдельных запроса на создание категории и на картинку
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: category
           in: path
@@ -402,7 +462,7 @@ paths:
         - Attributes (Admin)
       summary: Создание атрибута
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       requestBody:
         required: true
         content:
@@ -429,7 +489,7 @@ paths:
         - Attributes (Admin)
       summary: Обновление атрибута
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: attribute
           in: path
@@ -462,7 +522,7 @@ paths:
         - Attributes (Admin)
       summary: Удаление атрибута
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: attribute
           in: path
@@ -483,7 +543,7 @@ paths:
         - AttributeValues (Admin)
       summary: Добавление значения атрибута
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: attribute
           in: path
@@ -517,7 +577,7 @@ paths:
         - AttributeValues (Admin)
       summary: Обновление значения атрибута
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: value
           in: path
@@ -550,7 +610,7 @@ paths:
         - AttributeValues (Admin)
       summary: Удаление значения атрибута
       security:
-        - bearerAuth: []
+        - bearerAuth: [ ]
       parameters:
         - name: value
           in: path
