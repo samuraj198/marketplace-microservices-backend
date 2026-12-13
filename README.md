@@ -2,11 +2,10 @@
 
 ## Стек:
 
-1. Laravel
-2. Go
-3. Mysql
-4. Nginx
-5. Docker / Docker-compose
+1. **Backend:** Laravel, Go
+2. **Database:** MySQL
+3. **Infrastructure:** Nginx, Docker / Docker-compose
+4. **Message broker:** RabbitMQ
 
 ## Уже написаны микросервисы:
 
