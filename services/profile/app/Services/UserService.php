@@ -45,10 +45,6 @@ class UserService
         /** @var User|null $user */
         $user = auth('api')->user();
 
-        if ($user === null) {
-            throw new AuthenticationException('Пользователь не авторизован');
-        }
-
         return $user;
     }
 
