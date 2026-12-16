@@ -24,7 +24,7 @@ class UpdateAttributeValueRequest extends FormRequest
      */
     public function rules(): array
     {
-        $attributeValueID = $this->route('value')->id ?? $this->route('value');
+        $attributeValueID = $this->route('attributeValue')->id ?? $this->route('attributeValue');
         $attributeID = $this->attribute_id ?? AttributeValue::find($attributeValueID)?->attribute_id;
 
         return [

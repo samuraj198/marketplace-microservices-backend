@@ -39,7 +39,7 @@ Route::prefix('catalog')->group(function () {
         Route::delete('/attributes/{attribute}', [AttributeController::class, 'destroy']);
 
         Route::post('/attributes/{attribute}/values', [AttributeValueController::class, 'store']);
-        Route::patch('/attribute-values/{value}', [AttributeValueController::class, 'update']);
-        Route::delete('/attribute-values/{value}', [AttributeValueController::class, 'destroy']);
+        Route::patch('/attribute-values/{attributeValue}', [AttributeValueController::class, 'update']);
+        Route::delete('/attribute-values/{attributeValue}', [AttributeValueController::class, 'destroy']);
     });
 });

@@ -23,11 +23,6 @@ class AttributeFactory extends Factory
         return [
             'name' => fake()->name(),
             'slug' => fake()->unique()->slug(),
-            'data_type' => $data_type,
-            'options' => $data_type == 'select' ? [
-                'color' => ["red", "green", "blue", "yellow"],
-                'size' => ["xs", "s", "m", "l", "xl", "xxl"],
-            ] : null,
         ];
     }
 }

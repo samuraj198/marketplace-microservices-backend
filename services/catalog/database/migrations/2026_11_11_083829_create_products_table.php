@@ -23,8 +23,11 @@ return new class extends Migration
             $table->timestamps();
 
             $table->softDeletes();
-            $table->fullText("name");
             $table->index(["category_id", "price"]);
+
+            if (Schema::getConnection()->getDriverName() !== "sqlite") {
+                $table->fullText("name");
+            }
         });
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAttributeValueRequest;
 use App\Http\Requests\UpdateAttributeRequest;
+use App\Http\Requests\UpdateAttributeValueRequest;
 use App\Http\Resources\AttributeValueResource;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
@@ -23,7 +24,7 @@ class AttributeValueController extends Controller
         return AttributeValueResource::make($attributeValue);
     }
 
-    public function update(AttributeValue $attributeValue, UpdateAttributeRequest $request): AttributeValueResource
+    public function update(AttributeValue $attributeValue, UpdateAttributeValueRequest $request): AttributeValueResource
     {
         $updatedValue = $this->attributeValueService->update(
             $attributeValue,
