@@ -32,11 +32,13 @@ class AuthTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'user',
-                'token'
+                'data' => [
+                    'user',
+                    'token'
+                ]
             ]);
-        $this->assertNotEmpty($response->json('user'));
-        $this->assertNotEmpty($response->json('token'));
+        $this->assertNotEmpty($response->json('data.user'));
+        $this->assertNotEmpty($response->json('data.token'));
     }
 
     public function test_auth_fails_because_email_does_not_exist()

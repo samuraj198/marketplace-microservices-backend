@@ -13,6 +13,7 @@ use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class CategoryController extends Controller
 {
@@ -64,8 +65,10 @@ class CategoryController extends Controller
         return response()->json(['image_path' => $path]);
     }
 
-    public function destroy(Category $category): void
+    public function destroy(Category $category): Response
     {
         $category->delete();
+
+        return response()->noContent();
     }
 }

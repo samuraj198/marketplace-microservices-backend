@@ -23,7 +23,7 @@ class StoreCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:100'
+            'name' => 'required|string|max:100|unique:categories,name',
         ];
     }
 
@@ -31,7 +31,8 @@ class StoreCategoryRequest extends FormRequest
     {
         return [
             'name.required' => 'Поле name обязательно для заполнения',
-            'name.max' => 'Название категории не должно превышать 100 символов'
+            'name.max' => 'Название категории не должно превышать 100 символов',
+            'name.unique' => 'Название категории должно быть оригинальным'
         ];
     }
 }

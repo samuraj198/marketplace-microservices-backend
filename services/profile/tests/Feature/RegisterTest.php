@@ -23,12 +23,14 @@ class RegisterTest extends TestCase
 
         $response->assertStatus(201)
             ->assertJsonStructure([
-                'user',
-                'token'
+                'data' => [
+                    'user',
+                    'token'
+                ]
             ]);
 
-        $this->assertNotEmpty($response->json('user'));
-        $this->assertNotEmpty($response->json('token'));
+        $this->assertNotEmpty($response->json('data.user'));
+        $this->assertNotEmpty($response->json('data.token'));
 
         $this->assertDatabaseHas('users', [
             'email' => $this->userData['email'],

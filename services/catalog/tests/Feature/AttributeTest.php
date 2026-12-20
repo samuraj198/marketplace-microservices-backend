@@ -159,4 +159,28 @@ class AttributeTest extends TestCase
         $response->assertStatus(403)
             ->assertJsonPath('message', 'Forbidden.');
     }
+
+    public function test_get_all_attributes_successfully()
+    {
+        Attribute::factory(5)->create();
+
+        $response = $this->getJson('/api/catalog/attributes');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'data' => [
+                    '*' => [
+                        'id',
+                        'name',
+                        'slug',
+                        'values' => [
+                            '*' => [
+                                'id',
+                                'name'
+                            ]
+                        ]
+                    ]
+                ]
+            ])->assertJsonCount(5, 'data');
+    }
 }

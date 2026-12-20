@@ -31,9 +31,13 @@ class MeTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'user'
+                'data' => [
+                    'id',
+                    'name',
+                    'email'
+                ]
             ]);
-        $this->assertNotEmpty($response->json('user'));
+        $this->assertNotEmpty($response->json('data.id'));
     }
 
     public function test_user_does_not_authenticated()

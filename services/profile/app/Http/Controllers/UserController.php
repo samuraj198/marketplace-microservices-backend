@@ -21,8 +21,10 @@ class UserController extends Controller
         [$user, $token] = $this->userService->register($request->validated());
 
         return response()->json([
-            'user' => UserResource::make($user)->resolve(),
-            'token' => $token
+            'data' => [
+                'user' => UserResource::make($user)->resolve(),
+                'token' => $token
+            ]
         ], 201);
     }
 
@@ -31,18 +33,18 @@ class UserController extends Controller
         [$user, $token] = $this->userService->auth($request->validated());
 
         return response()->json([
-            'user' => UserResource::make($user)->resolve(),
-            'token' => $token
+            'data' => [
+                'user' => UserResource::make($user)->resolve(),
+                'token' => $token
+            ]
         ]);
     }
 
-    public function me(): JsonResponse
+    public function me(): UserResource
     {
         $user = $this->userService->me();
 
-        return response()->json([
-            'user' => UserResource::make($user)->resolve()
-        ]);
+        return UserResource::make($user);
     }
 
     public function logout(): Response

@@ -15,6 +15,7 @@ use App\Services\ProductService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class ProductController extends Controller
 {
@@ -72,8 +73,10 @@ class ProductController extends Controller
         return response()->json(['image_path' => $path]);
     }
 
-    public function destroy(Product $product): void
+    public function destroy(Product $product): Response
     {
         $product->delete();
+
+        return response()->noContent();
     }
 }
