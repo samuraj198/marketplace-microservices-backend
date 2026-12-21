@@ -26,7 +26,11 @@ class ProductService
 
     public function getNewest(int $limit): Collection
     {
-        return Product::with(["category:id,name"])->limit($limit)->get();
+        return Product::with([
+            "category:id,name",
+            "attributeValues.attribute:id,name,slug",
+            "attributeValues.value:id,value",
+        ])->limit($limit)->get();
     }
 
     public function store(array $data): Product

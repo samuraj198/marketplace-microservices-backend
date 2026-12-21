@@ -288,7 +288,7 @@ class CategoryTest extends TestCase
             ])->assertJsonCount(3, 'data');
     }
 
-    public function test_get_popular_categories_successfully()
+    public function test_get_popular_categories_without_limit_successfully()
     {
         Category::factory(10)->create();
 
@@ -306,7 +306,43 @@ class CategoryTest extends TestCase
             ])->assertJsonCount(6, 'data');
     }
 
-    public function test_get_category_by_id_successfully()
+    public function test_get_popular_categories_with_limit_successfully()
+    {
+        Category::factory(10)->create();
+
+        $response = $this->getJson('/api/catalog/categories/popular?limit=4');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'data' => [
+                    '*' => [
+                        'id',
+                        'name',
+                        'img'
+                    ]
+                ]
+            ])->assertJsonCount(4, 'data');
+    }
+
+    public function test_get_popular_categories_with_wrong_limit_successfully()
+    {
+        Category::factory(14)->create();
+
+        $response = $this->getJson('/api/catalog/categories/popular?limit=14');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'data' => [
+                    '*' => [
+                        'id',
+                        'name',
+                        'img'
+                    ]
+                ]
+            ])->assertJsonCount(12, 'data');
+    }
+
+    public function test_get_category_successfully()
     {
         $category = Category::factory()->create();
 
@@ -320,6 +356,15 @@ class CategoryTest extends TestCase
                     'img'
                 ]
             ])->assertJsonPath('data.id', $category->id);
+    }
+
+    public function test_get_category_fails_with_not_found()
+    {
+        $product = Category::factory()->create();
+
+        $response = $this->getJson('/api/catalog/categories/' . $product->id + 1);
+
+        $response->assertStatus(404);
     }
 
     public function test_get_attributes_for_category_successfully()
