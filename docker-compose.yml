@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
 #  В будущем добавить swagger_ui контейнер для общей документации
   api_gateway:
@@ -12,6 +10,8 @@ services:
     depends_on:
       - catalog_nginx
       - profile_nginx
+      - cart_nginx
+      - payment_nginx
     networks:
       - marketplace-microservices-backend
   catalog_nginx:
@@ -34,7 +34,8 @@ services:
     volumes:
       - ./services/catalog:/var/www/html
     depends_on:
-      - catalog_mysql
+      catalog_mysql:
+        condition: service_healthy
     networks:
       - marketplace-microservices-backend
   catalog_mysql:
@@ -48,6 +49,27 @@ services:
       - catalog_db_data:/var/lib/mysql
     networks:
       - marketplace-microservices-backend
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+  catalog_worker:
+    build:
+      context: .
+      dockerfile: docker/dockerfiles/php.Dockerfile
+    command: php artisan queue:work rabbitmq --queue=catalog_queue --tries=3 --sleep=3
+    volumes:
+      - ./services/catalog:/var/www/html
+    depends_on:
+      catalog_php:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - marketplace-microservices-backend
+    restart: unless-stopped
   profile_nginx:
     image: nginx:alpine
     restart: unless-stopped
@@ -68,7 +90,8 @@ services:
     volumes:
       - ./services/profile:/var/www/html
     depends_on:
-      - profile_mysql
+      profile_mysql:
+        condition: service_healthy
     networks:
       - marketplace-microservices-backend
   profile_mysql:
@@ -82,6 +105,12 @@ services:
       - profile_db_data:/var/lib/mysql
     networks:
       - marketplace-microservices-backend
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
   cart_nginx:
     image: nginx:alpine
     restart: unless-stopped
@@ -102,7 +131,8 @@ services:
     volumes:
       - ./services/cart:/var/www/html
     depends_on:
-      - cart_mysql
+      cart_mysql:
+        condition: service_healthy
     networks:
       - marketplace-microservices-backend
   cart_mysql:
@@ -116,6 +146,27 @@ services:
       - cart_db_data:/var/lib/mysql
     networks:
       - marketplace-microservices-backend
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+  cart_worker:
+    build:
+      context: .
+      dockerfile: docker/dockerfiles/php.Dockerfile
+    command: php artisan queue:work rabbitmq --queue=cart_queue --tries=3 --sleep=3
+    volumes:
+      - ./services/cart:/var/www/html
+    depends_on:
+      cart_php:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - marketplace-microservices-backend
+    restart: unless-stopped
   payment_nginx:
     image: nginx:alpine
     restart: unless-stopped
@@ -136,7 +187,8 @@ services:
     volumes:
       - ./services/payment:/var/www/html
     depends_on:
-      - payment_mysql
+      payment_mysql:
+        condition: service_healthy
     networks:
       - marketplace-microservices-backend
   payment_mysql:
@@ -150,13 +202,17 @@ services:
       - payment_db_data:/var/lib/mysql
     networks:
       - marketplace-microservices-backend
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
   image_processor:
     build:
       context: ./services/image_processor
     env_file:
       - ./services/image_processor/.env
-    depends_on:
-      - catalog_php
     networks:
       - marketplace-microservices-backend
     restart: unless-stopped
@@ -167,6 +223,8 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
     networks:
       - marketplace-microservices-backend
     healthcheck:
@@ -183,3 +241,4 @@ volumes:
   profile_db_data:
   cart_db_data:
   payment_db_data:
+  rabbitmq_data:
