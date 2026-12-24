@@ -17,7 +17,7 @@ return new class extends Migration
             $table->decimal('total_price', 10, 2);
             $table->string('status')->default('pending');
             $table->string('payment_id')->nullable()->unique();
-            $table->string('payment_url')->nullable();
+            $table->text('payment_url')->nullable();
             $table->timestamps();
         });
     }

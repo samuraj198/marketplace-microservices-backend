@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\OrderResource;
+use App\Jobs\OrderPaidJob;
 use App\Models\Order;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
@@ -62,7 +63,10 @@ class OrderController extends Controller
             if ($order && $order->status !== 'paid') {
                 $order->update(['status' => 'paid']);
 
-                // сделать очистку корзины
+                // Очистка корзины после успешной оплаты
+                dispatch(new OrderPaidJob($order->user_id))
+                    ->onConnection('rabbitmq')
+                    ->onQueue('cart_queue');
             }
         }
 
