@@ -11,7 +11,6 @@ use Tests\TestCase;
 class AttributeTest extends TestCase
 {
     use RefreshDatabase;
-
     private function getUserToken(string $role = 'user')
     {
         $payload = JWTFactory::customClaims([

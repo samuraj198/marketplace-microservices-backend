@@ -12,8 +12,8 @@ Route::prefix('cart')->group(function () {
     Route::middleware('jwt.verify')->group(function () {
         Route::get('/products', [CartItemController::class, 'index']);
         Route::post('/products', [CartItemController::class, 'store']);
+        Route::delete('/products', [CartItemController::class, 'clear']);
         Route::patch('/{cartItem}', [CartItemController::class, 'update']);
         Route::delete('/{cartItem}', [CartItemController::class, 'destroy']);
-        Route::delete('/products', [CartItemController::class, 'clear']);
     });
 });
