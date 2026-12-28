@@ -54,7 +54,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-      start_period: 15s
+      start_period: 30s
   catalog_worker:
     build:
       context: .
@@ -110,7 +110,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-      start_period: 15s
+      start_period: 30s
   cart_nginx:
     image: nginx:alpine
     restart: unless-stopped
@@ -151,7 +151,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-      start_period: 15s
+      start_period: 30s
   cart_worker:
     build:
       context: .
@@ -207,7 +207,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-      start_period: 15s
+      start_period: 30s
   image_processor:
     build:
       context: ./services/image_processor
@@ -232,6 +232,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+      start_period: 10s
 
 networks:
   marketplace-microservices-backend:

@@ -16,6 +16,9 @@ class ProductService
         if (!empty($data['category_id'])) {
             $query->where('category_id', $data['category_id']);
         }
+        if (!empty($data['name'])) {
+            $query->where('name', 'like', '%' . $data['name'] . '%');
+        }
 
         return $query->with([
             "category:id,name",

@@ -14,11 +14,26 @@ class CategoriesSeeder extends Seeder
     public function run(): void
     {
         $data = [
-            ['name' => 'Смартфоны'],
-            ['name' => 'Ноутбуки'],
-            ['name' => 'Футболки'],
-            ['name' => 'Кроссовки'],
-            ['name' => 'Наушники'],
+            [
+                'name' => 'Смартфоны',
+                'img' => 'categories/smartphones.webp'
+            ],
+            [
+                'name' => 'Ноутбуки',
+                'img' => 'categories/notebook.webp'
+            ],
+            [
+                'name' => 'Футболки',
+                'img' => 'categories/t-shirts.webp'
+            ],
+            [
+                'name' => 'Кроссовки',
+                'img' => 'categories/sneakers.webp'
+            ],
+            [
+                'name' => 'Наушники',
+                'img' => 'categories/headphones.webp'
+            ],
         ];
 
         foreach ($data as $item) {

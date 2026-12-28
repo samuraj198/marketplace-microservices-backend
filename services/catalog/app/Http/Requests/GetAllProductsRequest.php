@@ -24,6 +24,7 @@ class GetAllProductsRequest extends FormRequest
     {
         return [
             'category_id' => 'nullable|integer|min:1|exists:categories,id',
+            'name' => 'nullable|string|min:1|max:100',
         ];
     }
 
@@ -32,7 +33,9 @@ class GetAllProductsRequest extends FormRequest
         return [
             'category_id.integer' => 'Идентификатор категории должен быть числом',
             'category_id.exists' => 'Категории с таким идентификатором не существует',
-            'category_id.min' => 'Идентификатор категории должен быть больше 0'
+            'category_id.min' => 'Идентификатор категории должен быть больше 0',
+            'name.min' => 'Название товара должно быть больше 1 символов',
+            'name.max' => 'Название товара должно быть меньше 100 символов',
         ];
     }
 }
