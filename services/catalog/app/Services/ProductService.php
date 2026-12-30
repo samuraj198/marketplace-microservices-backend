@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Jobs\ProductDeletedJob;
 use App\Jobs\ProductUpdatedJob;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
@@ -96,5 +97,15 @@ class ProductService
             "attributeValues.attribute:id,name,slug",
             "attributeValues.value:id,value",
         ]);
+    }
+
+    public function delete(Product $product): void
+    {
+        $productId = $product->id;
+        DB::transaction(function () use ($productId, $product) {
+            $product->delete();
+
+            dispatch(new ProductDeletedJob($productId));
+        });
     }
 }
