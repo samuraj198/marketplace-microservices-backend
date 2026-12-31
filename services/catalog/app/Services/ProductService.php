@@ -7,12 +7,13 @@ use App\Jobs\ProductDeletedJob;
 use App\Jobs\ProductUpdatedJob;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ProductService
 {
-    public function getAll(array $data): Collection
+    public function getAll(array $data): LengthAwarePaginator
     {
         $query = Product::query();
         if (!empty($data['category_id'])) {
@@ -26,7 +27,7 @@ class ProductService
             "category:id,name",
             "attributeValues.attribute:id,name,slug",
             "attributeValues.value:id,value",
-        ])->get();
+        ])->paginate(18);
     }
 
     public function getNewest(int $limit): Collection
