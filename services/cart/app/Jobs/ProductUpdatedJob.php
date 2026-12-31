@@ -19,9 +19,25 @@ class ProductUpdatedJob implements ShouldQueue
      */
     public function handle(): void
     {
-        CartItem::where('product_id', $this->productData['product_id'])
-            ->update($this->productData);
-        Log::info("В каталоге обновили данные товара с id $this->productData['product_id'].
-        Данные в корзине обновлены.");
+        Log::info("ProductUpdatedJob: started", [
+            'product_id' => $this->productData['product_id'],
+            'fields' => array_keys($this->productData),
+        ]);
+        try {
+            $updated = CartItem::where('product_id', $this->productData['product_id'])
+                ->update($this->productData);
+            Log::info("ProductUpdatedJob: success", [
+                'product_id' => $this->productData['product_id'],
+                'updated_rows' => $updated
+            ]);
+        } catch (\Throwable $e) {
+            Log::error("ProductUpdatedJob: failed", [
+                'product_id' => $this->productData['product_id'],
+                'message' => $e->getMessage(),
+                'exception' => get_class($e),
+            ]);
+
+            throw $e;
+        }
     }
 }

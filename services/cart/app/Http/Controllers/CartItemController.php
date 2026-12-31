@@ -62,7 +62,7 @@ class CartItemController extends Controller
     {
         $this->checkAccess($cartItem->user_id);
 
-        $cartItem->delete();
+        $this->cartItemService->destroy($cartItem);
 
         return response()->noContent();
     }

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use PHPOpenSourceSaver\JWTAuth\Token;
 use Stripe\StripeClient;
@@ -17,6 +18,11 @@ class OrderService
         $userToken = JWTAuth::getToken();
 
         $cartItems = $this->getProductsFromCart($userToken);
+
+        Log::info('OrderService: checkout started', [
+            'user_id' => $userId,
+            'cart_items_count' => count($cartItems),
+        ]);
 
         $totalPrice = 0;
         foreach ($cartItems as $cartItem) {
@@ -40,6 +46,12 @@ class OrderService
                     'img' => $cartItem['img'] ?? null,
                 ]);
             }
+
+            Log::info("OrderService: order started", [
+                'order_id' => $order->id,
+                'user_id' => $userId,
+                'total_price' => $totalPrice
+            ]);
 
             try {
                 $stripe = new StripeClient(env('STRIPE_SECRET'));
@@ -72,9 +84,20 @@ class OrderService
                     'payment_url' => $session->url,
                 ]);
 
+                Log::info("OrderService: stripe session created", [
+                    'order_id' => $order->id,
+                    'session_id' => $session->id
+                ]);
+
                 return $order;
-            } catch (\Exception $e) {
-                throw new BadRequestHttpException('Ошибка при создании платежа: ' . $e->getMessage());
+            } catch (\Throwable $e) {
+                Log::error("OrderService: stripe session created failed", [
+                    'order_id' => $order->id,
+                    'message' => $e->getMessage(),
+                    'exception' => get_class($e)
+                ]);
+
+                throw new BadRequestHttpException('Ошибка при создании платежа');
             }
         });
 

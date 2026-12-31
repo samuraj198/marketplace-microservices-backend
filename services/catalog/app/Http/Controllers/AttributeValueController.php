@@ -35,7 +35,7 @@ class AttributeValueController extends Controller
 
     public function destroy(AttributeValue $attributeValue): Response
     {
-        $attributeValue->delete();
+        $this->attributeValueService->destroy($attributeValue);
 
         return response()->noContent();
     }

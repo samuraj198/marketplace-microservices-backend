@@ -67,7 +67,7 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): Response
     {
-        $category->delete();
+        $this->categoryService->destroy($category);
 
         return response()->noContent();
     }

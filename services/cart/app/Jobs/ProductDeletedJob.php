@@ -18,7 +18,23 @@ class ProductDeletedJob implements ShouldQueue
      */
     public function handle(): void
     {
-        CartItem::where('product_id', $this->productId)->delete();
-        Log::info("Удаленный из каталога товар убран из корзины.");
+        Log::info("ProductDeletedJob: started", [
+            'product_id' => $this->productId,
+        ]);
+        try {
+            $deleted = CartItem::where('product_id', $this->productId)->delete();
+            Log::info("ProductDeletedJob: success", [
+                'product_id' => $this->productId,
+                'deleted_rows' => $deleted,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error("ProductDeletedJob: failed", [
+                'product_id' => $this->productId,
+                'message' => $e->getMessage(),
+                'exception' => get_class($e),
+            ]);
+
+            throw $e;
+        }
     }
 }

@@ -55,8 +55,8 @@ class AttributeController extends Controller
 
     public function destroy(Attribute $attribute): Response
     {
-        $attribute->delete();
+        $this->attributeService->destroy($attribute);
 
-        return \response()->noContent();
+        return response()->noContent();
     }
 }
