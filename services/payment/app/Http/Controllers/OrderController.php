@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\OrderResource;
+use App\Jobs\IncrementBuyCountJob;
 use App\Jobs\OrderPaidJob;
 use App\Models\Order;
 use App\Services\OrderService;
@@ -67,6 +68,16 @@ class OrderController extends Controller
                 dispatch(new OrderPaidJob($order->user_id))
                     ->onConnection('rabbitmq')
                     ->onQueue('cart_queue');
+
+                $products = $order->products->map(fn($item) => [
+                    'product_id' => $item->product_id,
+                    'quantity' => $item->quantity,
+                ])->toArray();
+
+                // Обновление количества покупок товара в каталоге
+                dispatch(new IncrementBuyCountJob($products))
+                    ->onConnection('rabbitmq')
+                    ->onQueue('catalog_queue');
             }
         }
 

@@ -72,8 +72,8 @@ class OrderService
                 $session = $stripe->checkout->sessions->create([
                     'line_items' => $lineItems,
                     'mode' => 'payment',
-                    'success_url' => 'http://localhost:5173' . '/payment/success?order_id=' . $order->id,
-                    'cancel_url' => 'http://localhost:5173' . '/payment/cancel',
+                    'success_url' => config('app.frontend_url') . '/payment/success?order_id=' . $order->id,
+                    'cancel_url' => config('app.frontend_url') . '/payment/cancel',
                     'metadata' => [
                         'order_id' => $order->id,
                     ]

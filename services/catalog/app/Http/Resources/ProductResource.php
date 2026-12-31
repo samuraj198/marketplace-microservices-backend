@@ -36,6 +36,7 @@ class ProductResource extends JsonResource
             "quantity" => $this->quantity,
             "img" => $this->img,
             "price" => $this->price,
+            "buy_count" => $this->buy_count,
             "article" => $this->article,
             "created_at" => $this->created_at
         ];
