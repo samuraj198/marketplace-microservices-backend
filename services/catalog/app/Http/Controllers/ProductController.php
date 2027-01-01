@@ -21,10 +21,10 @@ class ProductController extends Controller
     public  function __construct(private ProductService $productService)
     {}
 
-    public function index(GetAllProductsRequest $request): AnonymousResourceCollection
+    public function index(GetAllProductsRequest $request): JsonResponse
     {
         $products = $this->productService->getAll($request->validated());
-        return ProductResource::collection($products);
+        return response()->json($products);
     }
 
     public function getNewest(Request $request): AnonymousResourceCollection

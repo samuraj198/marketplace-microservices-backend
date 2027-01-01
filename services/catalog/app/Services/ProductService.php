@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Http\Resources\ProductResource;
 use App\Jobs\ProductDeletedJob;
 use App\Jobs\ProductUpdatedJob;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -32,18 +34,24 @@ class ProductService
         ]);
     }
 
-    public function getAll(array $data): LengthAwarePaginator
+    public function getAll(array $data): array
     {
         // Запрос с фильтрами не кэшируем
         if (!empty($data['category_id']) || !empty($data['name'])) {
-            return $this->buildQuery($data)->paginate(18);
+            return ProductResource::collection($this->buildQuery($data)->paginate(18))
+                ->response()
+                ->getData(true);
         }
 
-        $page = request('page', 1);
+        $page = $data['page'] ?? 1;
         $cacheKey = "products:list:page:$page";
 
         return Cache::tags(['products'])->remember($cacheKey, 300, function () use ($data) {
-            return $this->buildQuery($data)->paginate(18);
+            $resource = ProductResource::collection($this->buildQuery($data)->paginate(18))
+                ->response()
+                ->getData(true);
+
+            return json_decode(json_encode($resource), true);
         });
     }
 
