@@ -7,13 +7,15 @@ use App\Jobs\ProductDeletedJob;
 use App\Jobs\ProductUpdatedJob;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ProductService
 {
-    public function getAll(array $data): LengthAwarePaginator
+    private function buildQuery(array $data): Builder
     {
         $query = Product::query();
         if (!empty($data['category_id'])) {
@@ -27,16 +29,47 @@ class ProductService
             "category:id,name",
             "attributeValues.attribute:id,name,slug",
             "attributeValues.value:id,value",
-        ])->paginate(18);
+        ]);
+    }
+
+    public function getAll(array $data): LengthAwarePaginator
+    {
+        // Запрос с фильтрами не кэшируем
+        if (!empty($data['category_id']) || !empty($data['name'])) {
+            return $this->buildQuery($data)->paginate(18);
+        }
+
+        $page = request('page', 1);
+        $cacheKey = "products:list:page:$page";
+
+        return Cache::tags(['products'])->remember($cacheKey, 300, function () use ($data) {
+            return $this->buildQuery($data)->paginate(18);
+        });
+    }
+
+    public function getProduct(Product $product): Product
+    {
+        $cacheKey = "product:id:$product->id";
+        return Cache::remember($cacheKey, 300, function () use ($product) {
+            return $product->load([
+                'category:id,name',
+                'attributeValues.attribute:id,name,slug',
+                'attributeValues.value:id,value',
+            ]);
+        });
     }
 
     public function getNewest(int $limit): Collection
     {
-        return Product::with([
-            "category:id,name",
-            "attributeValues.attribute:id,name,slug",
-            "attributeValues.value:id,value",
-        ])->orderByDesc('created_at')->limit($limit)->get();
+        $cacheKey = "products:newest:limit:$limit";
+
+        return Cache::tags(['products'])->remember($cacheKey, 300, function () use ($limit) {
+            return Product::with([
+                "category:id,name",
+                "attributeValues.attribute:id,name,slug",
+                "attributeValues.value:id,value",
+            ])->orderByDesc('created_at')->limit($limit)->get();
+        });
     }
 
     public function store(array $data): Product
@@ -64,6 +97,8 @@ class ProductService
             Log::info("ProductService: created product", [
                 'product_id' => $product->id,
             ]);
+
+            Cache::tags(['products'])->flush();
 
             return $product->load([
                 "category:id,name",
@@ -111,6 +146,7 @@ class ProductService
                     'img' => $product->img,
                     'price' => $product->price
                 ];
+
                 dispatch(new ProductUpdatedJob($productData))
                     ->onConnection('rabbitmq')
                     ->onQueue('cart_queue');
@@ -120,6 +156,9 @@ class ProductService
                 'product_id' => $product->id,
                 'changed_columns' => $product->getChanges()
             ]);
+
+            Cache::tags(['products'])->flush();
+            Cache::forget("product:id:$product->id");
 
             return $product->load([
                 "category:id,name",
@@ -157,6 +196,9 @@ class ProductService
                 'product_id' => $productId,
                 'deleted_rows' => $deleted
             ]);
+
+            Cache::tags(['products'])->flush();
+            Cache::forget("product:id:$productId");
         } catch (\Throwable $e) {
             Log::error("ProductService: deleted product failed", [
                 'product_id' => $productId,

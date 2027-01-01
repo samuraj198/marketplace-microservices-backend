@@ -25,6 +25,8 @@ RUN docker-php-ext-install \
     intl \
     sockets
 
+RUN pecl install redis && docker-php-ext-enable redis
+
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 RUN usermod -u 1000 www-data && groupmod -g 1000 www-data

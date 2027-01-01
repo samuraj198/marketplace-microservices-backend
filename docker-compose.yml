@@ -233,6 +233,19 @@ services:
       timeout: 5s
       retries: 12
       start_period: 10s
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - marketplace-microservices-backend
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 networks:
   marketplace-microservices-backend:
@@ -243,3 +256,4 @@ volumes:
   cart_db_data:
   payment_db_data:
   rabbitmq_data:
+  redis_data:

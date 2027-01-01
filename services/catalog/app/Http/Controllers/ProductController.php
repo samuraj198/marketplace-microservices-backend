@@ -54,11 +54,7 @@ class ProductController extends Controller
 
     public function show(Product $product): ProductResource
     {
-        return ProductResource::make($product->load([
-            'category:id,name',
-            'attributeValues.attribute:id,name,slug',
-            'attributeValues.value:id,value',
-        ]));
+        return ProductResource::make($this->productService->getProduct($product));
     }
 
     public function uploadImage(Product $product,
