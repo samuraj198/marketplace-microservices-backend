@@ -37,8 +37,11 @@ class IncrementBuyCountJob implements ShouldQueue
                 ]);
             }
 
+
             Log::info("IncrementBuyCountJob: success", [
                 'products_count' => count($this->productsData),
+                'products_success' => count($this->productsData) - count($failedIds),
+                'products_failed' => count($failedIds)
             ]);
         } catch (\Throwable $e) {
             Log::error("IncrementBuyCountJob: failed", [
